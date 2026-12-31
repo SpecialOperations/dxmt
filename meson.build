@@ -116,7 +116,7 @@ xcrun = find_program('xcrun')
 
 metalir_generator = generator(xcrun,
   output    : [ '@BASENAME@.air'],
-  arguments : [ '-sdk', 'macosx', 'metal', '-o', '@OUTPUT@', '-c', '@INPUT@', '@EXTRA_ARGS@'],
+  arguments : [ '-sdk', 'macosx', 'metal', '-mmacosx-version-min=15.0', '-o', '@OUTPUT@', '-c', '@INPUT@', '@EXTRA_ARGS@'],
 )
 
 metallib_generator = generator(xcrun,
@@ -192,6 +192,10 @@ else
   # single image that would be several definitions of one symbol, so the
   # modules drop theirs and dxmt-native defines the only one.
   add_project_arguments('-DDXMT_NATIVE=1', language : ['c', 'cpp'])
+  if host_machine.system() == 'darwin'
+    add_project_arguments('-mmacosx-version-min=15.0', language : ['c', 'cpp'])
+    add_project_link_arguments('-mmacosx-version-min=15.0', language : ['c', 'cpp'])
+  endif
 endif
 
 native_compiler_arch = cpu_family == 'aarch64' ? 'arm64' : 'x86_64'
